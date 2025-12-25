@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stephanie Merry Christmas</title>
+<style>
+  body { margin:0; background:#000; overflow:hidden; font-family:'Segoe UI', sans-serif; }
+  canvas { position:fixed; inset:0; }
+  #controls {
+    position:fixed; top:10px; left:10px;
+    background:rgba(255,255,255,0.1); padding:10px; border-radius:8px;
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  button {
+    padding:6px 10px; border:none; border-radius:4px;
+    background:#ffd93b; font-weight:bold; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="controls">
+  <button onclick="toggle('snow')">❄️ Snow</button>
+  <button onclick="toggle('stars')">🌟 Stars</button>
+  <button onclick="toggle('santa')">🎅 Santa</button>
+  <button onclick="addAnimal('cat')">🐱 Cat</button>
+  <button onclick="addAnimal('penguin')">🐧 Penguin</button>
+  <button onclick="addAnimal('sheep')">🐑 Sheep</button>
+  <button onclick="addAnimal('chip')">🐹 Chip</button>
+  <button onclick="addAnimal('capybara')">🦫 Capybara</button>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let DPR = window.devicePixelRatio || 1;
+
+function resize(){
+  canvas.width = window.innerWidth * DPR;
+  canvas.height = window.innerHeight * DPR;
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.scale(DPR, DPR);
+}
+resize();
+window.onresize = resize;
+
+let active = {snow:false, stars:false, santa:false};
+let animals = [];
+
+function toggle(name){ active[name] = !active[name]; }
+function addAnimal(type){ animals.push({type, x:100 + animals.length*120, y:window.innerHeight*0.75}); }
+
+let snowflakes = Array.from({length:150},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*2+1}));
+let stars = Array.from({length:100},()=>({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight*0.6}));
+
+function drawText(){
+  ctx.save();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="bold 48px 'Segoe Script'";
+  ctx.fillStyle="#fff";
+  ctx.shadowColor="#ffd93b"; ctx.shadowBlur=20;
+  ctx.fillText("Stephanie", window.innerWidth/2, window.innerHeight*0.3);
+  ctx.font="bold 36px serif";
+  ctx.fillStyle="#ff3b3b";
+  ctx.shadowColor="#ff3b3b";
+  ctx.fillText("Merry Christmas", window.innerWidth/2, window.innerHeight*0.38);
+  ctx.restore();
+}
+
+function drawSnow(){
+  ctx.fillStyle="white"; ctx.globalAlpha=0.8;
+  snowflakes.forEach(f=>{
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+    f.y+=f.r*0.3; if(f.y>window.innerHeight){ f.y=0; f.x=Math.random()*window.innerWidth; }
+  });
+}
+
+function drawStars(){
+  ctx.fillStyle="white"; ctx.globalAlpha=1;
+  stars.forEach(s=>ctx.fillRect(s.x,s.y,2,2));
+}
+
+function drawSanta(){
+  let x=(Date.now()/10)%(window.innerWidth+200)-200;
+  let y=window.innerHeight*0.2+Math.sin(Date.now()/500)*20;
+  ctx.fillStyle="red";
+  ctx.fillRect(x,y,80,30); // sleigh
+  ctx.fillStyle="brown";
+  for(let i=0;i<2;i++){ ctx.fillRect(x+100+i*50,y-10,30,10); } // reindeer
+}
+
+function drawAnimal(a){
+  let {x,y,type} = a;
+  if(type==="cat"){
+    ctx.fillStyle="orange";
+    ctx.beginPath(); ctx.arc(x,y,20,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(x,y+5,10,0,Math.PI*2); ctx.fill();
+  }
+  if(type==="penguin"){
+    ctx.fillStyle="black"; ctx.beginPath(); ctx.arc(x,y,20,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(x,y+5,12,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="red"; ctx.fillRect(x-5,y-20,10,6);
+  }
+  if(type==="sheep"){
+    ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(x,y,25,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="gray"; ctx.beginPath(); ctx.arc(x-30,y-5,15,0,Math.PI*2); ctx.fill();
+  }
+  if(type==="chip"){
+    ctx.fillStyle="tan"; ctx.beginPath(); ctx.arc(x,y,20,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(x,y+5,10,0,Math.PI*2); ctx.fill();
+  }
+  if(type==="capybara"){
+    ctx.fillStyle="peru"; ctx.beginPath(); ctx.ellipse(x,y,40,20,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="saddlebrown"; ctx.beginPath(); ctx.arc(x+30,y-10,15,0,Math.PI*2); ctx.fill();
+  }
+}
+
+function loop(){
+  ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+  drawText();
+  if(active.stars) drawStars();
+  if(active.snow) drawSnow();
+  if(active.santa) drawSanta();
+  animals.forEach(drawAnimal);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
